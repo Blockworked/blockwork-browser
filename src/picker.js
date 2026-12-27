@@ -1,55 +1,56 @@
 // Point at an element, click it, and its Blockwork selector is copied.
 // Injected by the popup's Pick button (and Blockwork's "pick" command) after
-// engine.js. Escape cancels.
+// engine.js and overlay.js. Escape cancels.
 (() => {
   if (globalThis.__blockworkPicker) {
     globalThis.__blockworkPicker.stop();
     return;
   }
   const engine = globalThis.BlockworkEngine;
-  const host = document.createElement("div");
-  host.style.cssText = "all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483647";
-  const shadow = host.attachShadow({ mode: "closed" });
-  shadow.innerHTML = `
-    <style>
-      .box { position: fixed; border: 2px solid #1597ff; background: rgba(21,151,255,.15); border-radius: 3px; transition: all 60ms; }
-      .tip, .toast { position: fixed; font: 12px/1.4 system-ui, sans-serif; color: #fff; background: #242527;
-        border-radius: 6px; padding: 6px 9px; max-width: 480px; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
-      .tip code, .toast code { font: 12px ui-monospace, monospace; color: #8cc8ff; word-break: break-all; }
-      .toast { left: 50%; top: 16px; transform: translateX(-50%); }
-      .hint { opacity: .7 }
-    </style>
-    <div class="box" hidden></div>
-    <div class="tip" hidden></div>
-    <div class="toast"><b>Blockwork:</b> click an element to copy its selector. <span class="hint">Esc cancels.</span></div>`;
-  const box = shadow.querySelector(".box");
-  const tip = shadow.querySelector(".tip");
-  document.documentElement.append(host);
+  const { colors, make, layer, panel, banner, code, dim, copySelector } = globalThis.BlockworkOverlay;
+  const GAP = 6;
+
+  const { host, shadow } = layer();
+  const box = make("div", { position: "fixed", boxSizing: "border-box", border: `2px solid ${colors.accent}`, background: colors.fill, borderRadius: "3px", display: "none" });
+  const label = code("");
+  const tip = panel(label);
+  tip.style.display = "none";
+  const help = banner("Click an element to copy its selector. ", dim("Esc cancels."));
+  shadow.append(box, tip, help);
 
   let current = null;
   let currentSelector = "";
 
-  const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
   function targetOf(e) {
-    const path = e.composedPath();
-    return path.find((n) => n instanceof Element && n !== host) || null;
+    return e.composedPath().find((n) => n instanceof Element && n !== host) || null;
+  }
+
+  // Outlines the element just outside its edge, with the label beside it.
+  function place() {
+    if (!current) return;
+    const r = current.getBoundingClientRect();
+    Object.assign(box.style, { display: "block", left: `${r.left - 2}px`, top: `${r.top - 2}px`, width: `${r.width + 4}px`, height: `${r.height + 4}px` });
+    tip.style.display = "block";
+    const t = tip.getBoundingClientRect();
+    const clamp = (v, max) => Math.max(8, Math.min(v, max));
+    const below = r.bottom + GAP + t.height + 8 <= innerHeight;
+    tip.style.left = `${clamp(r.left - 2, innerWidth - t.width - 8)}px`;
+    tip.style.top = `${clamp(below ? r.bottom + GAP : r.top - GAP - t.height, innerHeight - t.height - 8)}px`;
   }
 
   function show(el) {
     if (el === current) return;
     current = el;
-    const r = el.getBoundingClientRect();
-    Object.assign(box.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    box.hidden = false;
     currentSelector = engine.selectorFor(el);
-    tip.innerHTML = `<code>${escape(currentSelector)}</code>`;
-    tip.hidden = false;
-    const below = r.bottom + 6 + 40 < innerHeight;
-    Object.assign(tip.style, { left: Math.max(4, Math.min(r.left, innerWidth - 490)) + "px", top: (below ? r.bottom + 6 : Math.max(4, r.top - 40)) + "px" });
+    label.textContent = currentSelector;
+    // Measured from the left edge, so its width isn't squeezed by where it was.
+    tip.style.left = "0";
+    place();
   }
 
   function onMove(e) {
+    // Keep the help out of the way of what is being picked.
+    help.atBottom(e.clientY < 100);
     const el = targetOf(e);
     if (el) show(el);
   }
@@ -60,22 +61,6 @@
     e.stopImmediatePropagation();
   }
 
-  async function copy(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.style.cssText = "position:fixed;opacity:0";
-      document.documentElement.append(area);
-      area.select();
-      const ok = document.execCommand("copy");
-      area.remove();
-      return ok;
-    }
-  }
-
   async function onClick(e) {
     swallow(e);
     const el = targetOf(e);
@@ -83,17 +68,10 @@
     show(el);
     const selector = currentSelector;
     stop(false);
-    const copied = await copy(selector);
+    await copySelector(selector);
     try {
       chrome.runtime.sendMessage({ type: "picked", selector, url: location.href });
     } catch {}
-    const note = document.createElement("div");
-    note.style.cssText = "all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483647";
-    const s = note.attachShadow({ mode: "closed" });
-    s.innerHTML = `<div style="position:fixed;left:50%;top:16px;transform:translateX(-50%);font:12px/1.4 system-ui,sans-serif;color:#fff;background:#242527;border-radius:6px;padding:6px 9px;max-width:480px">
-      <b>${copied ? "Copied" : "Selector"}:</b> <code style="font:12px ui-monospace,monospace;color:#8cc8ff;word-break:break-all">${escape(selector)}</code></div>`;
-    document.documentElement.append(note);
-    setTimeout(() => note.remove(), 3500);
   }
 
   function onKey(e) {
@@ -105,6 +83,8 @@
 
   const events = [
     ["mousemove", onMove],
+    ["scroll", place],
+    ["resize", place],
     ["pointerdown", swallow],
     ["mousedown", swallow],
     ["pointerup", swallow],

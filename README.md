@@ -42,23 +42,23 @@ node build.mjs --zip    # also blockwork-chrome-<version>.zip and blockwork-fire
 
 1. In Blockwork, Settings > Integrations, turn on **Browser extension** and
    copy the pairing key.
-2. Click the Blockwork button in the browser's toolbar, open **Connection**, paste
-   the key and press Connect. The dot turns green.
+2. Click the Blockwork button in the browser's toolbar, paste the key under
+   **Pairing** and press Connect. The dot turns green.
 
 The extension connects to `ws://127.0.0.1:8788`. To change the port, set the
-same number in Blockwork's Integrations settings and the extension's Connection
-panel.
+same number in Blockwork's Integrations settings and under Pairing in
+the extension.
 It reconnects by itself when Blockwork starts later.
 
-The popup shows the current page and offers **Pick an element** and **Check a
-selector** (match counts, including frames). Both tools work without a desktop
-connection. The last picked selector is saved locally so you can copy it again;
-it also fills the checker when you reopen the popup on the same page. Picks from
-the right-click menu are saved too.
+The popup has **Pick an element**, and a **Selector** field that says how many
+elements on the page match (frames included). Both work without a desktop
+connection. The field starts with the last selector picked, from the popup or
+the right-click menu, ready to copy again.
 
-Once connected, connection settings collapse. Open them to change the key or
-port with **Save changes**; a blank key keeps the saved key. When offline,
-**Reconnect** retries immediately. Browser-owned pages disable the page tools.
+Once connected, Pairing folds away. Open it to change the key or port with
+**Save changes**; a blank key keeps the saved one. When Blockwork can't be
+reached, **Try again** retries at once. The browser's own pages turn the page
+tools off.
 
 ## Blocks
 
@@ -131,10 +131,12 @@ every 20 s. [PROTOCOL.md](PROTOCOL.md) has every message and command.
 | `src/engine.js` | Selector engine and page actions; a content script in every frame |
 | `src/background.js` | Connection, handshake, commands, context menu |
 | `src/picker.js` | The point-and-click picker |
+| `src/overlay.js` | What the picker and the right-click menu draw on a page |
+| `src/shared/theme.css` | Colors, type and controls for the popup and approval window |
 | `src/protocol.js` | HMAC helpers for the handshake |
-| `src/popup/` | Connection settings, picker, selector checker, last picked selector and (Firefox) allowed scripts |
+| `src/popup/` | Picker, selector field, pairing and (Firefox) allowed scripts |
 | `src/approve/` | The window that asks to allow a script (Firefox) |
-| `store/` | Store listing text, reviewer notes and images (`node store/shots.mjs`) |
+| `store/` | Store listing text, reviewer notes and images (`store/editor.sh`, `node store/shots.mjs`) |
 
 ## Tests
 

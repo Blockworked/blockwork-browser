@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 
 const hmac = (key, msg) => crypto.createHmac("sha256", key).update(msg).digest("hex");
 
-export function fakeBlockwork({ port = 0, key }) {
+export function fakeBlockwork({ port = 0, key, version = "test" }) {
   const clients = new Set();
   let nextId = 1;
   const server = http.createServer((_, res) => res.writeHead(426).end());
@@ -25,7 +25,7 @@ export function fakeBlockwork({ port = 0, key }) {
       socket.write(Buffer.concat([head, payload]));
     };
     client.send = send;
-    send({ type: "hello", nonce, protocol: 1, version: "test" });
+    send({ type: "hello", nonce, protocol: 1, version });
     let buffer = Buffer.alloc(0);
     socket.on("data", (chunk) => {
       buffer = Buffer.concat([buffer, chunk]);
@@ -54,7 +54,7 @@ export function fakeBlockwork({ port = 0, key }) {
           client.trusted = true;
           client.browser = msg.browser;
           clients.add(client);
-          send({ type: "welcome", mac: hmac(key, "server:" + msg.nonce), version: "test" });
+          send({ type: "welcome", mac: hmac(key, "server:" + msg.nonce), version });
         } else if (msg.type === "response") {
           const done = client.pending.get(msg.id);
           client.pending.delete(msg.id);

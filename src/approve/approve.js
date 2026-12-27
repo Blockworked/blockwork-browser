@@ -12,6 +12,7 @@ api.runtime.sendMessage({ type: "approval", id }).then((pending) => {
     $("code").textContent = "";
     note("This request has ended. Run the macro again to be asked again.");
     $("allow").disabled = true;
+    $("hint").hidden = true;
     return;
   }
   $("code").textContent = pending.code;

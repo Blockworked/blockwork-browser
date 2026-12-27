@@ -3,43 +3,58 @@
 <head>
   <meta charset="utf-8">
   <title>Blockwork</title>
+  <link rel="stylesheet" href="../shared/theme.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header>
-    <img src="../icons/icon-32.png" alt="" width="20" height="20">
+    <img src="../icons/icon-48.png" alt="" width="20" height="20">
     <h1>Blockwork</h1>
-    <span class="status" role="status"><span id="dot" class="dot"></span><span id="state">Starting</span></span>
+    <span class="status dim" role="status"><span id="dot" class="dot"></span><span id="state">Starting</span></span>
   </header>
-  <main>
-    <p id="detail" class="detail" role="alert" hidden></p>
-    <section class="section">
-      <div class="page"><span class="eyebrow">This page</span><span id="page-title">Loading…</span></div>
-      <button id="pick" class="primary wide">Pick an element</button>
-      <p id="page-hint" class="hint">Click to copy its selector · Esc to cancel</p>
-    </section>
-    <section class="section">
-      <h2>Check a selector</h2>
-      <form id="check-form" class="inline">
-        <input id="selector" aria-label="Selector" placeholder="CSS, text=…, focused >> near=…" autocomplete="off" spellcheck="false" required>
-        <button id="check" type="submit">Check</button>
+  <main id="main">
+    <div id="problem" class="problem" role="alert" hidden>
+      <p id="detail"></p>
+      <button id="retry" class="small" hidden>Try again</button>
+    </div>
+    <section id="tools">
+      <button id="pick" class="primary">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
+        Pick an element
+      </button>
+      <p id="page-hint" class="dim">Click something to copy its selector. Esc cancels.</p>
+      <form id="check-form">
+        <div class="row">
+          <h2><label for="selector">Selector</label></h2>
+          <button id="copy" type="button" class="small flat" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span id="copy-label">Copy</span>
+          </button>
+        </div>
+        <div class="field-row">
+          <textarea id="selector" rows="1" placeholder="button.save or text=Save" autocomplete="off" spellcheck="false"></textarea>
+          <button id="check" type="submit">Check</button>
+        </div>
+        <p id="matches" class="dim" role="status"></p>
       </form>
-      <p id="matches" class="hint" role="status" hidden></p>
-      <div id="recent" hidden>
-        <div class="inline recent-heading"><h3>Last picked</h3><button id="copy" class="small">Copy</button></div>
-        <code id="last-selector"></code>
-      </div>
     </section>
-    <section id="scriptsRow" class="section" hidden>
+    <section id="scriptsRow" hidden>
       <h2>Allowed scripts</h2>
-      <p id="scriptsNone" class="hint">None yet. Scripts ask for approval on first use.</p>
+      <p id="scriptsNone" class="dim">None yet. A macro's script asks here the first time it runs.</p>
       <ul id="scripts"></ul>
     </section>
-    <details id="pairing" class="section">
-      <summary><h2>Connection</h2><span id="connection-note">Set up</span></summary>
+    <details id="pairing">
+      <summary>
+        <h2>Pairing</h2>
+        <span id="connection-note" class="dim"></span>
+        <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <form id="connection-form">
-        <label>Pairing key<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste pairing key"></label>
-        <label>Port<input id="port" type="number" min="1" max="65535" value="8788" required></label>
+        <p id="steps" class="dim">In Blockwork, open Settings &gt; Integrations, turn on Browser extension and copy the pairing key.</p>
+        <div class="fields">
+          <label>Pairing key<input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+          <label>Port<input id="port" type="number" min="1" max="65535" value="8788" required></label>
+        </div>
         <button id="save" type="submit">Connect</button>
       </form>
     </details>

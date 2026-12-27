@@ -1,20 +1,21 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Allow this script?</title>
-  <link rel="stylesheet" href="../popup/popup.css">
+  <link rel="stylesheet" href="../shared/theme.css">
   <link rel="stylesheet" href="approve.css">
 </head>
 <body>
   <header>
-    <img src="../icons/icon-32.png" alt="" width="18" height="18">
+    <img src="../icons/icon-48.png" alt="" width="20" height="20">
     <h1>Allow this script?</h1>
   </header>
   <main>
-    <p class="lead">A Blockwork macro wants to run this JavaScript on <b id="site"></b>. Once you allow it, the same script runs without asking again. You can remove it later from the extension's menu.</p>
+    <p>A Blockwork macro wants to run this JavaScript on <span id="site"></span>.</p>
     <pre id="code"></pre>
-    <p id="note" class="detail" hidden></p>
+    <p id="hint" class="dim">Once allowed, the same script runs without asking again. You can remove it from the Blockwork button in the toolbar.</p>
+    <p id="note" role="alert" hidden></p>
     <div class="buttons">
       <button id="deny">Deny</button>
       <button id="allow" class="primary">Allow</button>
