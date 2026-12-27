@@ -24,25 +24,39 @@ Let your Blockwork macros click, type and read on web pages, aiming at the exact
 
 ## Description
 
-Blockwork is powerful, understandable and fun automation: you build macros by
-snapping blocks together, on Windows, macOS and Linux. This extension brings
-those macros into your browser.
+Chrome and Edge:
 
-Macros that work from the screen go by pictures, so when a page has five
-buttons that look the same, they can click the wrong one. With the extension,
-a macro points at the element itself:
+Blockwork is a free app for Windows, macOS and Linux where you make macros by
+snapping blocks together. This extension lets those macros work inside web
+pages.
 
-- Click buttons and links, fill in fields and choose from lists
-- Wait for something to appear, then read its text
-- Get the one you mean when several look alike, like the button next to the
-  box you're typing in
-- Click an element to copy its selector, no HTML needed
-- Run your own JavaScript on the page
+Without it, a macro has to find things by how they look on your screen. If a
+page has five buttons that look the same, it can easily click the wrong one.
+With the extension, you pick the exact button or text box you want.
 
-The extension only talks to the Blockwork app on your own computer, paired with
-a key. It has no accounts or tracking, and nothing leaves your device.
+Your macros can:
 
-Needs Blockwork 0.6 or newer, free at https://blockworked.com
+- click buttons and links, fill in text boxes and choose from dropdowns
+- wait for something to show up, then read its text
+- open a page in the same tab or a new one
+- tell apart things that look the same, like the button next to the box you're
+  typing in
+- run JavaScript you've written, once you turn on Allow user scripts for the
+  extension
+
+To pick something, press Pick an element in the popup and click it, or
+right-click it and choose Copy Blockwork selector. Then paste the selector into
+your block. You don't need to know any HTML.
+
+You'll need the Blockwork app, 0.6 or newer, from https://blockworked.com. The
+extension only connects to the app on your own computer. When a macro reads
+something from a page, the text, address or title goes to the app, and the
+extension doesn't send it anywhere else. There's no account and no tracking.
+
+On AMO the JavaScript line is different, because Firefox works differently:
+
+- run JavaScript you've written (you see each script and have to allow it
+  before it runs)
 
 ## Category
 
@@ -63,31 +77,28 @@ visual programming, element picker, automation.
 
 ## Chrome Web Store: privacy practices tab
 
-**Single purpose:** Lets the user's own Blockwork desktop macros act on web
-pages: click, type into and read page elements, open pages, and copy element
-selectors for use in those macros.
+**Single purpose:** Lets macros made in the Blockwork desktop app work on web
+pages: click, type, read elements, open pages, and copy the selectors those
+macros use.
 
 **Permission justifications:**
 
-- `scripting`: Injects the selector engine and the element picker into the
-  page the user's macro or the user is working with, to find, click, fill and
-  read elements.
-- `tabs`: Finds the active tab a macro acts on, opens a page in it or in a new
-  tab, and reports its address and title back to the user's macro.
-- `storage`: Keeps the pairing key and port for the connection to the local
-  Blockwork app.
-- `alarms`: Wakes the service worker to reconnect to the Blockwork app when it
-  starts after the browser.
+- `scripting`: Finds, clicks, fills in and reads elements on the page a macro
+  is working on, and shows the element picker when the user opens it.
+- `tabs`: Finds the tab a macro should work on, opens pages in it or in a new
+  tab, and gives the macro the page's address and title.
+- `storage`: Saves the pairing key and port, plus the last selector the user
+  picked and the address of the page it came from.
+- `alarms`: Wakes the extension so it can reconnect if the Blockwork app was
+  started after the browser.
 - `contextMenus`: Adds "Copy Blockwork selector" to the right-click menu.
-- `userScripts`: Runs JavaScript the user wrote in their own macro's "Run
-  JavaScript" block in the page. It only works after the user turns on Allow
-  user scripts for the extension.
-- Host permission `<all_urls>`: Macros act on whatever site the user automates,
-  which can't be known in advance. A small script (engine.js) loads with each
-  page so macros can find elements there. On its own it only remembers which
-  element was last right-clicked, for the "Copy Blockwork selector" menu item.
-  It reads or changes nothing until the user's macro asks for it, or the user
-  uses the picker or that menu item.
+- `userScripts`: Runs JavaScript the user has written in their own macro. It
+  does nothing until they turn on Allow user scripts for the extension.
+- Host permission `<all_urls>`: People choose which sites their macros work on,
+  so there's no fixed list to ask for. engine.js loads on every page so macros
+  can find elements there. Until a macro, the picker, the popup or the "Copy
+  Blockwork selector" menu item uses it, all it does is remember which element
+  was last right-clicked.
 
 **Remote code:** No. All of the extension's code is in the package. The only
 other code it runs is JavaScript the user writes in their own macro, run
@@ -100,39 +111,84 @@ certifications (no selling, no unrelated use, no creditworthiness).
 
 ## Chrome Web Store: test instructions (500 characters at most)
 
-No account is needed. Without the app: on any website, open the Blockwork
-popup, press Pick an element and click something to copy its selector, or
-right-click > Copy Blockwork selector. With the free app from
-https://blockworked.com: in Settings > Integrations turn on Browser extension
-and copy the pairing key, then paste it under Pairing in the popup and press
-Connect. Macros with Browser blocks then act on the active tab. Run JavaScript
-also needs Allow user scripts turned on.
+No account needed.
+
+Without the app: open any website, click the Blockwork icon, press Pick an
+element and click something to copy its selector. Right-click > Copy Blockwork
+selector does the same.
+
+With the free app (https://blockworked.com): in Settings > Integrations, turn
+on Browser extension and copy the key. Paste it under Pairing in the popup and
+press Connect. Macros with Browser blocks now work on the current tab.
+JavaScript blocks also need Allow user scripts.
 
 ## Firefox (AMO): license
 
 Choose "GNU General Public License v3.0 only". AMO's list has no "or later"
 choice, though this repo is GPL-3.0-or-later.
 
+## Firefox (AMO): privacy policy
+
+The extension only connects to the Blockwork app on your own computer
+(127.0.0.1), using a key you copy from the app's settings.
+
+When one of your macros uses a web page, the extension does what the macro asks
+on the page and sends the answer back to the app. That can be an element's
+text, the page's address and title, or the result of a script you wrote. When
+you use Pick an element, the app gets the selector and the page's address. The
+app is also told which browser you use and when its window is in focus. The
+extension doesn't send any of this to us or anyone else.
+
+A few things are saved in the browser: your pairing key and port, the last
+selector you picked and the page it came from, and the scripts you've allowed,
+each with the page it was first allowed on. You can remove allowed scripts from
+the popup.
+
+There are no servers, accounts, analytics or ads, and we don't collect, sell or
+share your browsing data.
+
+Full policy: https://blockworked.com/privacy
+
 ## Firefox (AMO): notes for reviewers
 
-> This add-on is the browser side of Blockwork, an open-source desktop macro
-> app (https://github.com/Blockworked/Blockwork). It connects only to
-> ws://127.0.0.1:<port> (default 8788) and proves both ends know a pairing key
-> with HMAC-SHA256 before accepting any request.
+> Blockwork is an open-source desktop app for making macros out of blocks
+> (https://github.com/Blockworked/Blockwork). This add-on lets those macros
+> click, type and read on web pages. Its own source is at
+> https://github.com/Blockworked/blockwork-browser.
 >
-> To try it without the desktop app: nothing visible happens beyond the
-> toolbar popup (status, Pick an element, Pairing) and the right-click "Copy
-> Blockwork selector" item, both of which work on any page.
+> Trying it without the app: open any website, click the Blockwork button in the
+> toolbar, press Pick an element and click something on the page. That copies its
+> selector. Right-clicking something and choosing Copy Blockwork selector does
+> the same. Paste a selector into the popup and press Check to see how many
+> elements match it.
 >
-> userScripts: used only for the "Run JavaScript" block, where the user writes
-> the script in their own macro. Following the user scripts policy, each
-> script must be allowed by the user in a window that shows its code before
-> it ever runs (src/approve/), a changed script asks again, and the allowed
-> scripts are listed in the toolbar popup with a Remove button. The
-> permission is optional and requested from that window's Allow button.
+> Trying it with the app (no account needed):
+> 1. Install Blockwork from https://blockworked.com.
+> 2. In Settings > Integrations, turn on Browser extension and copy the pairing
+>    key.
+> 3. In the popup, paste the key under Pairing and press Connect. The dot turns
+>    green.
+> 4. Run a macro that uses blocks from the Browser category. It works on the
+>    current tab.
 >
-> The package is not minified or bundled: build.mjs only copies src/ and
-> writes manifest.json and target.js, so the files are the source.
+> The only connection it makes is to the app at ws://127.0.0.1:8788 (the port can
+> be changed). Both sides have to prove they know the pairing key, using
+> HMAC-SHA256, before the add-on takes any commands. Page text, addresses, titles
+> and script results are only sent to that app.
+>
+> userScripts is an optional permission, used only for the "set variable to
+> result of JavaScript" block. The user writes that script in their own macro.
+> The first time it runs, a window shows the code, and it won't run unless they
+> press Allow (see approve/). If the script changes, they're asked again. The
+> popup lists every allowed script with a Remove button.
+>
+> It asks for all sites because people choose which sites their macros work on.
+> engine.js loads on every page, but until a macro, the picker, the popup or the
+> menu item uses it, all it does is remember which element was last
+> right-clicked.
+>
+> Nothing is minified or bundled. build.mjs copies src/ and writes manifest.json
+> and target.js. To build it yourself, run: node build.mjs --zip
 
 Data collection: the manifest declares `data_collection_permissions: none`.
 
