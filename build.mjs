@@ -37,7 +37,13 @@ const targets = {
     // ws:// connection to Blockwork into wss:// and so breaks it.
     content_security_policy: { extension_pages: "script-src 'self'" },
     browser_specific_settings: {
-      gecko: { id: "browser@blockworked.com", strict_min_version: "153.0", data_collection_permissions: { required: ["none"] } },
+      gecko: {
+        id: "browser@blockworked.com",
+        strict_min_version: "153.0",
+        // AMO counts what goes to the Blockwork app: page addresses and titles,
+        // and the text and script results a macro reads.
+        data_collection_permissions: { required: ["browsingActivity", "websiteContent"] },
+      },
     },
   },
 };

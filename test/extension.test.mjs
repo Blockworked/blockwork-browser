@@ -13,11 +13,12 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ext = here("../dist/chrome");
 const key = "test-key-123";
 
-// These tests can't load the Firefox build, so check the one setting it can't
-// connect without: its own policy, with no upgrade of ws:// to wss://.
+// These tests can't load the Firefox build, so check its manifest. It can't
+// connect without its own policy, with no upgrade of ws:// to wss://.
 const firefox = JSON.parse(readFileSync(here("../dist/firefox/manifest.json"), "utf8"));
 const policy = firefox.content_security_policy?.extension_pages;
 assert.ok(policy && !policy.includes("upgrade-insecure-requests"), "the Firefox build can reach ws://127.0.0.1");
+assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions, { required: ["browsingActivity", "websiteContent"] });
 
 // Pages come from http, since extensions need permission for file:// URLs.
 const page = http.createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end(readFileSync(here("fixture.html"))));
@@ -97,6 +98,10 @@ await tab.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 assert.equal((await picking).selector, 'input[aria-label="second answer"] >> near=button[title="Symbols"]');
 assert.deepEqual(await log(), [], "the picking click doesn't reach the page");
+const lastPicked = () => worker.evaluate(async () => (await chrome.storage.local.get("lastPicked")).lastPicked);
+const picked = { selector: 'input[aria-label="second answer"] >> near=button[title="Symbols"]' };
+await until(async () => !!(await lastPicked()), "the pick is kept");
+assert.deepEqual(await lastPicked(), picked, "only the selector is kept");
 
 // The popup shows useful tools after pairing and preserves a saved key.
 const popup = await context.newPage();
@@ -130,6 +135,26 @@ assert.ok((await save(0)).error, "invalid ports are rejected");
 assert.equal((await save(port)).ok, true);
 await until(() => blockwork.connected() === 1, "reconnect with the saved key");
 assert.equal(await worker.evaluate(async () => (await chrome.storage.local.get("key")).key), key);
+
+// A pick in a private window isn't kept, and the popup there starts empty.
+const details = await context.newPage();
+await details.goto(`chrome://extensions/?id=${extensionId}`);
+await details.click("#allow-incognito");
+await details.close();
+await until(() => worker.evaluate(() => chrome.extension.isAllowedIncognitoAccess()).catch(() => false), "private windows are allowed");
+const pickedIn = await worker.evaluate(async (url) => {
+  const heard = new Promise((resolve) => chrome.runtime.onMessage.addListener((msg, sender) => { if (msg.type === "picked") resolve(sender.tab.incognito); }));
+  const win = await chrome.windows.create({ incognito: true, url });
+  const tabId = win.tabs[0].id;
+  while ((await chrome.tabs.get(tabId)).status !== "complete") await new Promise((r) => setTimeout(r, 50));
+  await chrome.scripting.executeScript({ target: { tabId }, func: () => chrome.runtime.sendMessage({ type: "picked", selector: "#private" }) });
+  const incognito = await heard;
+  await new Promise((r) => setTimeout(r, 200));
+  await chrome.windows.remove(win.id);
+  return incognito;
+}, site);
+assert.equal(pickedIn, true, "the pick came from a private window");
+assert.deepEqual(await lastPicked(), picked, "a private pick isn't kept");
 
 // A browser-owned page turns the tools off.
 await popup.bringToFront();

@@ -68,6 +68,9 @@ assert.equal((await blockwork.request("info")).url, site);
 await window.click("#allow");
 assert.equal((await running).value, "t!");
 
+const [kept] = await worker.evaluate(async () => (await chrome.storage.local.get("scripts")).scripts);
+assert.deepEqual(Object.keys(kept).sort(), ["approved", "code", "hash"], "no page address is kept");
+
 // The same script runs straight away now.
 assert.equal((await blockwork.request("script", { code: "document.title + '!'" })).value, "t!");
 

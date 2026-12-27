@@ -70,7 +70,7 @@
     stop(false);
     await copySelector(selector);
     try {
-      chrome.runtime.sendMessage({ type: "picked", selector, url: location.href });
+      chrome.runtime.sendMessage({ type: "picked", selector });
     } catch {}
   }
 

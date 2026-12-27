@@ -139,7 +139,8 @@ async function loadPage() {
   $("check").disabled = !allowed;
   if (!allowed) $("page-hint").textContent = "The browser keeps extensions out of this page: open a website to pick from it.";
   const { lastPicked } = await api.storage.local.get("lastPicked");
-  if (lastPicked?.selector && !$("selector").value) $("selector").value = lastPicked.selector;
+  // Private picks aren't kept, so the last one is from another window.
+  if (lastPicked?.selector && !tab?.incognito && !$("selector").value) $("selector").value = lastPicked.selector;
   selectorChanged();
 }
 api.runtime.onMessage.addListener((msg) => { if (msg.type === "status") render(msg.status); });

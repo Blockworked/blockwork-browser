@@ -88,7 +88,7 @@ macros use.
 - `tabs`: Finds the tab a macro should work on, opens pages in it or in a new
   tab, and gives the macro the page's address and title.
 - `storage`: Saves the pairing key and port, plus the last selector the user
-  picked and the address of the page it came from.
+  picked.
 - `alarms`: Wakes the extension so it can reconnect if the Blockwork app was
   started after the browser.
 - `contextMenus`: Adds "Copy Blockwork selector" to the right-click menu.
@@ -135,18 +135,19 @@ The extension only connects to the Blockwork app on your own computer
 
 When one of your macros uses a web page, the extension does what the macro asks
 on the page and sends the answer back to the app. That can be an element's
-text, the page's address and title, or the result of a script you wrote. When
-you use Pick an element, the app gets the selector and the page's address. The
-app is also told which browser you use and when its window is in focus. The
-extension doesn't send any of this to us or anyone else.
+text, the page's address and title, or the result of a script you wrote. That's
+why Firefox lists browsing activity and website content when you install it.
+The app is also told that this is Firefox, and when Firefox gains or loses
+focus, so macros use the browser you used last. The extension doesn't send any
+of this to us or anyone else.
 
-A few things are saved in the browser: your pairing key and port, the last
-selector you picked and the page it came from, and the scripts you've allowed,
-each with the page it was first allowed on. You can remove allowed scripts from
-the popup.
+A few things are saved in Firefox: your pairing key and port, the last selector
+you picked (not from private windows), and the scripts you've allowed. A
+selector can include words from the page, such as a button's name. You can
+remove allowed scripts from the popup.
 
-There are no servers, accounts, analytics or ads, and we don't collect, sell or
-share your browsing data.
+There are no servers, accounts, analytics or ads, and we don't sell or share
+your browsing data.
 
 Full policy: https://blockworked.com/privacy
 
@@ -172,10 +173,13 @@ Full policy: https://blockworked.com/privacy
 > 4. Run a macro that uses blocks from the Browser category. It works on the
 >    current tab.
 >
-> The only connection it makes is to the app at ws://127.0.0.1:8788 (the port can
-> be changed). Both sides have to prove they know the pairing key, using
-> HMAC-SHA256, before the add-on takes any commands. Page text, addresses, titles
-> and script results are only sent to that app.
+> The only connection it makes is to the app at ws://127.0.0.1:8788 (the port
+> can be changed). Both sides have to prove they know the pairing key, using
+> HMAC-SHA256, before the add-on takes any commands. Page text, addresses,
+> titles and script results are only sent to that app, when a macro asks for
+> them. The manifest lists them as browsingActivity and websiteContent. The app
+> is also told when Firefox gains or loses focus, so that with several browsers
+> connected, macros use the one used last.
 >
 > userScripts is an optional permission, used only for the "set variable to
 > result of JavaScript" block. The user writes that script in their own macro.
@@ -191,7 +195,8 @@ Full policy: https://blockworked.com/privacy
 > Nothing is minified or bundled. build.mjs copies src/ and writes manifest.json
 > and target.js. To build it yourself, run: node build.mjs --zip
 
-Data collection: the manifest declares `data_collection_permissions: none`.
+Data collection: the manifest requires `browsingActivity` and `websiteContent`,
+because AMO counts what goes to the Blockwork app.
 
 ## Before submitting
 

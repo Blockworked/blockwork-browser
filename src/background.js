@@ -70,7 +70,7 @@ async function connect() {
     if (!trusted) {
       if (msg.type === "hello") {
         ourNonce = randomHex(16);
-        const info = await browserInfo();
+        const info = browserInfo();
         ws.send(JSON.stringify({
           type: "auth",
           protocol: PROTOCOL,
@@ -119,11 +119,9 @@ function send(msg) {
   if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
 }
 
-async function browserInfo() {
-  if (api.runtime.getBrowserInfo) {
-    const info = await api.runtime.getBrowserInfo();
-    return { name: `${info.name} ${info.version}` };
-  }
+function browserInfo() {
+  // No version here: AMO counts it as technical data the user can refuse.
+  if (TARGET.browser === "firefox") return { name: "Firefox" };
   const brand = navigator.userAgentData?.brands?.find((b) => !/Not.A.Brand|Chromium/i.test(b.brand));
   return { name: brand ? `${brand.brand} ${brand.version}` : "Chromium" };
 }
@@ -336,7 +334,7 @@ async function run(cmd, args) {
   switch (cmd) {
     case "info": {
       const tab = await activeTab();
-      return { url: tab.url || "", title: tab.title || "", browser: (await browserInfo()).name };
+      return { url: tab.url || "", title: tab.title || "", browser: browserInfo().name };
     }
     case "open": {
       let url = String(args.url || "").trim();
@@ -429,7 +427,7 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
       return false;
     }
     approvedScripts().then(async (scripts) => {
-      scripts.push({ hash: pending.hash, code: pending.code, url: pending.url, approved: Date.now() });
+      scripts.push({ hash: pending.hash, code: pending.code, approved: Date.now() });
       await api.storage.local.set({ scripts });
       pending.settle(true);
       reply({ ok: true });
@@ -446,13 +444,15 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
       else pickWaiter.reject(new Error("the pick was cancelled"));
       pickWaiter = null;
     }
-    if (msg.selector) {
-      api.storage.local.set({ lastPicked: { selector: msg.selector, url: msg.url || "" } });
-      send({ type: "picked", selector: msg.selector, url: msg.url || "" });
-    }
+    rememberPick(sender.tab, msg.selector);
   }
   return false;
 });
+
+// The popup starts with the last pick. Nothing from a private window is kept.
+async function rememberPick(tab, selector) {
+  if (selector && !tab?.incognito) await api.storage.local.set({ lastPicked: { selector } });
+}
 
 const MENU_ID = "blockwork-copy-selector";
 
@@ -470,7 +470,7 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
       func: () => globalThis.BlockworkEngine?.run("selectorFor", {}) ?? { error: "reload the page, then right-click the element again" },
     });
     const result = res?.result || {};
-    if (result.selector) await api.storage.local.set({ lastPicked: { selector: result.selector, url: info.frameUrl || info.pageUrl || tab.url || "" } });
+    await rememberPick(tab, result.selector);
     await api.scripting.executeScript({ target, files: ["overlay.js"] });
     await api.scripting.executeScript({
       target,
