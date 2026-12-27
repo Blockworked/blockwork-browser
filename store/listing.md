@@ -46,13 +46,18 @@ Needs Blockwork 0.6 or newer, free at https://blockworked.com
 
 ## Category
 
-Chrome: Productivity > Workflow & Planning. Edge: Productivity. AMO: Other
-(or Web Development).
+Chrome: Productivity > Workflow & Planning. Edge: Productivity. AMO: "My
+add-on doesn't fit into any of the categories".
+
+Edge search terms: macros, browser automation, auto clicker, form filling,
+visual programming, element picker, automation.
 
 ## Links
 
 - Homepage: https://blockworked.com
-- Support: https://github.com/Blockworked/Blockwork/issues
+- Support email: support@blockworked.com
+- Support site: https://support.blockworked.com on Chrome,
+  https://github.com/Blockworked/Blockwork/issues on AMO
 - Privacy policy: https://blockworked.com/privacy
   (the "The browser extension" section)
 
@@ -78,8 +83,11 @@ selectors for use in those macros.
   JavaScript" block in the page. It only works after the user turns on Allow
   user scripts for the extension.
 - Host permission `<all_urls>`: Macros act on whatever site the user automates,
-  which can't be known in advance. Nothing runs on a page until the user's
-  macro asks for it or the user uses the picker.
+  which can't be known in advance. A small script (engine.js) loads with each
+  page so macros can find elements there. On its own it only remembers which
+  element was last right-clicked, for the "Copy Blockwork selector" menu item.
+  It reads or changes nothing until the user's macro asks for it, or the user
+  uses the picker or that menu item.
 
 **Remote code:** No. All of the extension's code is in the package. The only
 other code it runs is JavaScript the user writes in their own macro, run
@@ -89,6 +97,22 @@ through the userScripts API that Chrome provides for user-written scripts.
 asks for goes only to the Blockwork app on the same computer, over a loopback
 connection (127.0.0.1), and nothing leaves the device. Tick the three
 certifications (no selling, no unrelated use, no creditworthiness).
+
+## Chrome Web Store: test instructions (500 characters at most)
+
+No account is needed. Without the app: on any website, open the Blockwork
+popup, press Pick an element and click something to copy its selector, or
+right-click > Copy Blockwork selector. With the free app from
+https://blockworked.com: in Settings > Integrations turn on Browser extension
+and copy the pairing key, then paste it under Pairing in the popup and press
+Connect. Macros with Browser blocks then act on the active tab. Run JavaScript
+also needs Allow user scripts turned on.
+
+## Firefox (AMO): license
+
+AMO's list only has "GNU General Public License v3.0 only", and this repo is
+v3.0 or later. Choose Other, name it "GNU General Public License v3.0 or
+later", and paste the notice from the end of the GPL.
 
 ## Firefox (AMO): notes for reviewers
 
@@ -116,4 +140,6 @@ Data collection: the manifest declares `data_collection_permissions: none`.
 ## Before submitting
 
 - Bump `version` in `package.json` for every upload.
+- AMO keeps a new add-on's form only in the open tab until Submit Version is
+  pressed. Its screenshots go on the listing's edit page afterwards.
 - Chrome's review for `<all_urls>` is a manual one and can take a week or more.
