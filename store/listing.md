@@ -92,8 +92,9 @@ macros use.
 - `alarms`: Wakes the extension so it can reconnect if the Blockwork app was
   started after the browser.
 - `contextMenus`: Adds "Copy Blockwork selector" to the right-click menu.
-- `userScripts`: Runs JavaScript the user has written in their own macro. It
-  does nothing until they turn on Allow user scripts for the extension.
+- `userScripts`: Runs JavaScript that the user wrote themselves, in their own
+  macro's "Run JavaScript" block, on the page that macro is working with. No
+  script comes from the extension or from any server.
 - Host permission `<all_urls>`: People choose which sites their macros work on,
   so there's no fixed list to ask for. engine.js loads on every page so macros
   can find elements there. Until a macro, the picker, the popup or the "Copy
