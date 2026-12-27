@@ -13,6 +13,12 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ext = here("../dist/chrome");
 const key = "test-key-123";
 
+// These tests can't load the Firefox build, so check the one setting it can't
+// connect without: its own policy, with no upgrade of ws:// to wss://.
+const firefox = JSON.parse(readFileSync(here("../dist/firefox/manifest.json"), "utf8"));
+const policy = firefox.content_security_policy?.extension_pages;
+assert.ok(policy && !policy.includes("upgrade-insecure-requests"), "the Firefox build can reach ws://127.0.0.1");
+
 // Pages come from http, since extensions need permission for file:// URLs.
 const page = http.createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end(readFileSync(here("fixture.html"))));
 await new Promise((r) => page.listen(0, "127.0.0.1", r));

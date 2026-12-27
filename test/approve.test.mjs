@@ -63,6 +63,8 @@ let window = await asking;
 await window.waitForSelector("#code:not(:empty)");
 assert.equal(await window.textContent("#code"), "document.title + '!'");
 assert.equal(await window.textContent("#site"), new URL(site).host);
+// Other commands still go to the page, not to this window.
+assert.equal((await blockwork.request("info")).url, site);
 await window.click("#allow");
 assert.equal((await running).value, "t!");
 

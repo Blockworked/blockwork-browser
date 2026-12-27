@@ -33,6 +33,9 @@ const targets = {
     optional_permissions: ["userScripts"],
     background: { scripts: ["protocol.js", "target.js", "background.js"] },
     action: { default_popup: "popup/popup.html", default_icon: base.icons, default_title: "Blockwork" },
+    // Firefox's default policy adds upgrade-insecure-requests, which turns the
+    // ws:// connection to Blockwork into wss:// and so breaks it.
+    content_security_policy: { extension_pages: "script-src 'self'" },
     browser_specific_settings: {
       gecko: { id: "browser@blockworked.com", strict_min_version: "153.0", data_collection_permissions: { required: ["none"] } },
     },

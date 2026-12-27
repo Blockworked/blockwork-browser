@@ -151,8 +151,14 @@ async function handle(msg) {
 // The active tab of the last focused normal window, so the approval window
 // (a popup) never counts as the page.
 async function activeTab() {
-  const win = await api.windows.getLastFocused({ windowTypes: ["normal"] }).catch(() => null);
-  const [tab] = win ? await api.tabs.query({ active: true, windowId: win.id }) : [];
+  // Firefox has no window type filter here and can answer with a popup.
+  const filter = TARGET.browser === "firefox" ? {} : { windowTypes: ["normal"] };
+  const win = await api.windows.getLastFocused(filter).catch(() => null);
+  let [tab] = win?.type === "normal" ? await api.tabs.query({ active: true, windowId: win.id }) : [];
+  if (!tab) {
+    const tabs = await api.tabs.query({ active: true, windowType: "normal" });
+    [tab] = tabs.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  }
   if (!tab) throw new Error("the browser has no open tab");
   return tab;
 }
