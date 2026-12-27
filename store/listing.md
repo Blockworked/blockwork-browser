@@ -123,6 +123,33 @@ on Browser extension and copy the key. Paste it under Pairing in the popup and
 press Connect. Macros with Browser blocks now work on the current tab.
 JavaScript blocks also need Allow user scripts.
 
+## Edge: notes for certification (2,000 characters at most)
+
+Answer Yes to testers needing info. Edge wants these with every submission.
+
+No account or login is needed.
+
+Blockwork is a free desktop app for making macros. This extension lets those
+macros work on web pages, and part of it works without the app.
+
+Without the app:
+1. Open any website and click the Blockwork button in the toolbar.
+2. Press Pick an element, then click something on the page. That copies its
+   selector.
+3. Right-clicking something and choosing Copy Blockwork selector does the same.
+
+With the app:
+1. Install Blockwork from https://blockworked.com (Windows, macOS or Linux).
+2. In Settings > Integrations, turn on Browser extension and copy the pairing
+   key.
+3. Paste the key under Pairing in the popup and press Connect. The dot turns
+   green.
+4. Make a macro with blocks from the Browser category and run it. It works on
+   the current tab.
+
+To test the JavaScript block, first turn on Allow user scripts on the
+extension's Details page.
+
 ## Firefox (AMO): license
 
 Choose "GNU General Public License v3.0 only". AMO's list has no "or later"
