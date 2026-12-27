@@ -153,47 +153,28 @@ Full policy: https://blockworked.com/privacy
 
 ## Firefox (AMO): notes for reviewers
 
-> Blockwork is an open-source desktop app for making macros out of blocks
-> (https://github.com/Blockworked/Blockwork). This add-on lets those macros
-> click, type and read on web pages. Its own source is at
-> https://github.com/Blockworked/blockwork-browser.
+> This add-on lets macros from the Blockwork desktop app
+> (https://github.com/Blockworked/Blockwork) click, type and read on web pages.
 >
-> Trying it without the app: open any website, click the Blockwork button in the
-> toolbar, press Pick an element and click something on the page. That copies its
-> selector. Right-clicking something and choosing Copy Blockwork selector does
-> the same. Paste a selector into the popup and press Check to see how many
-> elements match it.
+> To test it without the app: open any website, click the Blockwork button in
+> the toolbar, press Pick an element and click something. That copies its
+> selector.
 >
-> Trying it with the app (no account needed):
+> To test it with the app (no account needed):
 > 1. Install Blockwork from https://blockworked.com.
 > 2. In Settings > Integrations, turn on Browser extension and copy the pairing
 >    key.
-> 3. In the popup, paste the key under Pairing and press Connect. The dot turns
->    green.
-> 4. Run a macro that uses blocks from the Browser category. It works on the
->    current tab.
+> 3. Paste the key under Pairing in the popup and press Connect.
+> 4. Run a macro that uses blocks from the Browser category.
 >
-> The only connection it makes is to the app at ws://127.0.0.1:8788 (the port
-> can be changed). Both sides have to prove they know the pairing key, using
-> HMAC-SHA256, before the add-on takes any commands. Page text, addresses,
-> titles and script results are only sent to that app, when a macro asks for
-> them. The manifest lists them as browsingActivity and websiteContent. The app
-> is also told when Firefox gains or loses focus, so that with several browsers
-> connected, macros use the one used last.
+> It only connects to the app on the same computer, at ws://127.0.0.1:8788.
 >
-> userScripts is an optional permission, used only for the "set variable to
-> result of JavaScript" block. The user writes that script in their own macro.
-> The first time it runs, a window shows the code, and it won't run unless they
-> press Allow (see approve/). If the script changes, they're asked again. The
-> popup lists every allowed script with a Remove button.
+> userScripts is optional and only runs JavaScript the user wrote in their own
+> macro. They're shown each script first, and it only runs if they press Allow.
+> Allowed scripts can be removed from the popup.
 >
-> It asks for all sites because people choose which sites their macros work on.
-> engine.js loads on every page, but until a macro, the picker, the popup or the
-> menu item uses it, all it does is remember which element was last
-> right-clicked.
->
-> Nothing is minified or bundled. build.mjs copies src/ and writes manifest.json
-> and target.js. To build it yourself, run: node build.mjs --zip
+> Nothing is minified or bundled. The source is at
+> https://github.com/Blockworked/blockwork-browser.
 
 Data collection: the manifest requires `browsingActivity` and `websiteContent`,
 because AMO counts what goes to the Blockwork app.
