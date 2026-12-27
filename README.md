@@ -38,6 +38,20 @@ node build.mjs --zip    # also blockwork-chrome-<version>.zip and blockwork-fire
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, Load Temporary
   Add-on, pick `dist/firefox/manifest.json` (until it's signed on AMO).
 
+### Rebuild the exact store package
+
+You need [Node.js](https://nodejs.org) 22 or newer (tested with 22 and 26 on
+Linux). `npm install` isn't needed; its packages are only for the tests.
+
+1. Open a terminal in this folder.
+2. Run `node build.mjs`.
+3. Compare `dist/firefox` with the unzipped Firefox package, or `dist/chrome`
+   with the Chrome and Edge one. The files are the same.
+
+`build.mjs` copies `src/` as it is and writes two files, `manifest.json` (from
+`manifest.base.json`) and `target.js` (which browser the build is for). Adding
+`--zip` also makes the archives, and needs the `zip` command.
+
 ## Pair it with Blockwork
 
 1. In Blockwork, Settings > Integrations, turn on **Browser extension** and
