@@ -110,9 +110,8 @@ also needs Allow user scripts turned on.
 
 ## Firefox (AMO): license
 
-AMO's list only has "GNU General Public License v3.0 only", and this repo is
-v3.0 or later. Choose Other, name it "GNU General Public License v3.0 or
-later", and paste the notice from the end of the GPL.
+Choose "GNU General Public License v3.0 only". AMO's list has no "or later"
+choice, though this repo is GPL-3.0-or-later.
 
 ## Firefox (AMO): notes for reviewers
 
