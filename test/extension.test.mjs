@@ -136,26 +136,6 @@ assert.equal((await save(port)).ok, true);
 await until(() => blockwork.connected() === 1, "reconnect with the saved key");
 assert.equal(await worker.evaluate(async () => (await chrome.storage.local.get("key")).key), key);
 
-// A pick in a private window isn't kept, and the popup there starts empty.
-const details = await context.newPage();
-await details.goto(`chrome://extensions/?id=${extensionId}`);
-await details.click("#allow-incognito");
-await details.close();
-await until(() => worker.evaluate(() => chrome.extension.isAllowedIncognitoAccess()).catch(() => false), "private windows are allowed");
-const pickedIn = await worker.evaluate(async (url) => {
-  const heard = new Promise((resolve) => chrome.runtime.onMessage.addListener((msg, sender) => { if (msg.type === "picked") resolve(sender.tab.incognito); }));
-  const win = await chrome.windows.create({ incognito: true, url });
-  const tabId = win.tabs[0].id;
-  while ((await chrome.tabs.get(tabId)).status !== "complete") await new Promise((r) => setTimeout(r, 50));
-  await chrome.scripting.executeScript({ target: { tabId }, func: () => chrome.runtime.sendMessage({ type: "picked", selector: "#private" }) });
-  const incognito = await heard;
-  await new Promise((r) => setTimeout(r, 200));
-  await chrome.windows.remove(win.id);
-  return incognito;
-}, site);
-assert.equal(pickedIn, true, "the pick came from a private window");
-assert.deepEqual(await lastPicked(), picked, "a private pick isn't kept");
-
 // A browser-owned page turns the tools off.
 await popup.bringToFront();
 await popup.reload();
@@ -179,6 +159,26 @@ await worker.evaluate(async ([port]) => {
 }, [strangerPort]);
 await until(() => worker.evaluate(() => status.state === "denied"), "a wrong key is refused");
 assert.equal(stranger.connected(), 0);
+
+// A pick in a private window isn't kept. Allowing those reloads the extension.
+const details = await context.newPage();
+await details.goto(`chrome://extensions/?id=${extensionId}`);
+const reloaded = context.waitForEvent("serviceworker", { timeout: 10000 });
+await details.click("#allow-incognito");
+worker = await reloaded;
+await until(() => worker.evaluate(() => chrome.extension.isAllowedIncognitoAccess()), "private windows are allowed");
+const fromPrivate = await worker.evaluate(async (url) => {
+  const heard = new Promise((resolve) => chrome.runtime.onMessage.addListener((msg, sender) => { if (msg.type === "picked") resolve(sender.tab.incognito); }));
+  const win = await chrome.windows.create({ incognito: true, url });
+  const [{ id }] = await chrome.tabs.query({ windowId: win.id });
+  while ((await chrome.tabs.get(id)).status !== "complete") await new Promise((r) => setTimeout(r, 50));
+  await chrome.scripting.executeScript({ target: { tabId: id }, func: () => { chrome.runtime.sendMessage({ type: "picked", selector: "#private" }); } });
+  const incognito = await heard;
+  await new Promise((r) => setTimeout(r, 200));
+  return incognito;
+}, site);
+assert.equal(fromPrivate, true, "the pick came from a private window");
+assert.deepEqual(await lastPicked(), picked, "a private pick isn't kept");
 
 await context.close();
 await blockwork.close();
