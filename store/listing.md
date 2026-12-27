@@ -1,8 +1,13 @@
 # Store listing
 
 Text and answers for the Chrome Web Store, Edge Add-ons and Firefox Add-ons
-(AMO). Images are in `images/`: `node build.mjs && node store/shots.mjs` remakes
-all but `screenshot-editor.png`, which is the Blockwork editor itself.
+(AMO).
+
+Images are in `images/`. `store/editor.sh` remakes the parts that show
+Blockwork itself (`screenshot-editor.png` and the marquee's blocks), then
+`node build.mjs && node store/shots.mjs` remakes the rest, on the live
+Community site. Upload the screenshots in this order: editor, picker, popup
+light, popup dark. They follow one macro, which works as shown.
 
 Upload `blockwork-chrome-<version>.zip` to Chrome and Edge and
 `blockwork-firefox-<version>.zip` to AMO (`node build.mjs --zip`).
@@ -13,11 +18,9 @@ Blockwork
 
 ## Summary (132 characters at most)
 
-Also the manifest's `description`. Pick one:
+Also the manifest's `description`:
 
-1. Let your Blockwork macros click, type and read on web pages, aiming at the exact element instead of a spot on screen.
-2. Browser control for Blockwork: macros that click the right button, fill in fields and read pages, by element, not by picture.
-3. Snap together blocks that click, type and read on any web page. Works with the free Blockwork macro app.
+Let your Blockwork macros click, type and read on web pages, aiming at the exact element instead of a spot on screen.
 
 ## Description
 
@@ -29,16 +32,15 @@ Macros that work from the screen go by pictures, so when a page has five
 buttons that look the same, they can click the wrong one. With the extension,
 a macro points at the element itself:
 
-• Click buttons and links, fill in fields and choose from lists
-• Wait for something to appear, then read its text
-• Get the one you mean when several look alike, like the button next to the
+- Click buttons and links, fill in fields and choose from lists
+- Wait for something to appear, then read its text
+- Get the one you mean when several look alike, like the button next to the
   box you're typing in
-• Click an element to copy its selector, no HTML needed
-• Run your own JavaScript on the page
+- Click an element to copy its selector, no HTML needed
+- Run your own JavaScript on the page
 
-Private by design: the extension only talks to the Blockwork app on your own
-computer, paired with a key. No accounts, no tracking, and nothing leaves your
-device.
+The extension only talks to the Blockwork app on your own computer, paired with
+a key. It has no accounts or tracking, and nothing leaves your device.
 
 Needs Blockwork 0.6 or newer, free at https://blockworked.com
 
@@ -52,8 +54,7 @@ Chrome: Productivity > Workflow & Planning. Edge: Productivity. AMO: Other
 - Homepage: https://blockworked.com
 - Support: https://github.com/Blockworked/Blockwork/issues
 - Privacy policy: https://blockworked.com/privacy
-  (the "Browser extension" section; it's on Blockwork's `browser-store-prep`
-  branch until that lands)
+  (the "The browser extension" section)
 
 ## Chrome Web Store: privacy practices tab
 
@@ -114,7 +115,5 @@ Data collection: the manifest declares `data_collection_permissions: none`.
 
 ## Before submitting
 
-- Release Blockwork with the browser blocks first, or the listing points at
-  something nobody can use yet.
 - Bump `version` in `package.json` for every upload.
 - Chrome's review for `<all_urls>` is a manual one and can take a week or more.

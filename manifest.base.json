@@ -1,7 +1,7 @@
 {
   "name": "Blockwork",
   "short_name": "Blockwork",
-  "description": "Lets Blockwork macros click, type and read on web pages directly, by element instead of by screen picture.",
+  "description": "Let your Blockwork macros click, type and read on web pages, aiming at the exact element instead of a spot on screen.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
