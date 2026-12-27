@@ -183,5 +183,12 @@ because AMO counts what goes to the Blockwork app.
 
 - Bump `version` in `package.json` for every upload.
 - AMO keeps a new add-on's form only in the open tab until Submit Version is
-  pressed. Its screenshots go on the listing's edit page afterwards.
+  pressed. The icon (Blockwork's `res/icons/blockwork-300x300.png`), homepage
+  and screenshots go on the listing's edit page afterwards.
+- AMO asks for source code: answer Yes, since `build.mjs` writes two files, and
+  upload `git archive --format=zip -o source.zip HEAD`. The README has the
+  build steps it wants.
+- AMO screenshot captions, in order: "A macro that opens a page, searches it and
+  clicks a result", "Click anything on a page to copy its selector", "The popup
+  shows how many things on the page match", "The popup in dark mode".
 - Chrome's review for `<all_urls>` is a manual one and can take a week or more.
