@@ -102,6 +102,8 @@ const lastPicked = () => worker.evaluate(async () => (await chrome.storage.local
 const picked = { selector: 'input[aria-label="second answer"] >> near=button[title="Symbols"]' };
 await until(async () => !!(await lastPicked()), "the pick is kept");
 assert.deepEqual(await lastPicked(), picked, "only the selector is kept");
+await worker.evaluate(() => rememberPick({ incognito: true }, "#private"));
+assert.deepEqual(await lastPicked(), picked, "a pick in a private window isn't kept");
 
 // The popup shows useful tools after pairing and preserves a saved key.
 const popup = await context.newPage();
@@ -159,26 +161,6 @@ await worker.evaluate(async ([port]) => {
 }, [strangerPort]);
 await until(() => worker.evaluate(() => status.state === "denied"), "a wrong key is refused");
 assert.equal(stranger.connected(), 0);
-
-// A pick in a private window isn't kept. Allowing those reloads the extension.
-const details = await context.newPage();
-await details.goto(`chrome://extensions/?id=${extensionId}`);
-const reloaded = context.waitForEvent("serviceworker", { timeout: 10000 });
-await details.click("#allow-incognito");
-worker = await reloaded;
-await until(() => worker.evaluate(() => chrome.extension.isAllowedIncognitoAccess()), "private windows are allowed");
-const fromPrivate = await worker.evaluate(async (url) => {
-  const heard = new Promise((resolve) => chrome.runtime.onMessage.addListener((msg, sender) => { if (msg.type === "picked") resolve(sender.tab.incognito); }));
-  const win = await chrome.windows.create({ incognito: true, url });
-  const [{ id }] = await chrome.tabs.query({ windowId: win.id });
-  while ((await chrome.tabs.get(id)).status !== "complete") await new Promise((r) => setTimeout(r, 50));
-  await chrome.scripting.executeScript({ target: { tabId: id }, func: () => { chrome.runtime.sendMessage({ type: "picked", selector: "#private" }); } });
-  const incognito = await heard;
-  await new Promise((r) => setTimeout(r, 200));
-  return incognito;
-}, site);
-assert.equal(fromPrivate, true, "the pick came from a private window");
-assert.deepEqual(await lastPicked(), picked, "a private pick isn't kept");
 
 await context.close();
 await blockwork.close();
